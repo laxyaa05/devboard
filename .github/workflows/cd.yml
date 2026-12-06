@@ -18,8 +18,7 @@ jobs:
                 username: ${{ vars.DOCKER_USERNAME }}
                 password: ${{ secrets.DOCKER_PASSWORD }}
             
-            - name: docker-compose up
+            - name: docker compose up
               run: |
-                docker compose pull
-                docker compose up -d
-            
+                docker compose up -d --build
+                docker image prune -f
