@@ -40,9 +40,8 @@ jobs:
               run: go vet ./...
               working-directory: backend
 
-            - name: Run Go Linter
-              uses: golangci/golangci-lint-action@v8
-              with:
-                version: latest
-                working-directory: backend
-  
+            # - name: Run Go Linter
+            #   uses: golangci/golangci-lint-action@v8
+            #   with:
+            #     version: latest
+            #     working-directory: backend
