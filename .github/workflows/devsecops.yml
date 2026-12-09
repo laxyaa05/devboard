@@ -1,0 +1,13 @@
+# only used to call the workflows
+name: devsecops
+
+on:
+    push:
+        branches: [ advanced ]
+       
+jobs:
+    code-qwality:
+        uses: ./.github/workflows/code-qwality.yml
+
+    test-code:
+        uses: ./.github/workflows/test-code.yml
