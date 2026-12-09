@@ -4,23 +4,32 @@ on:
     workflow_call:
     
 jobs:
-    dependency-scan:
+    go-dependency-scan:
         runs-on: ubuntu-latest
         steps:
-            - name: checkout code
-              uses: actions/checkout@v7
+            # - name: checkout code
+            #   uses: actions/checkout@v7
 
-            - name: Set up Go
-              uses: actions/setup-go@v5
-              with:
-                go-version-file: './backend/go.mod' 
+            # - name: Set up Go
+            #   uses: actions/setup-go@v5
+            #   with:
+            #     go-version-file: './backend/go.mod' 
 
             - name: Run govulncheck
               uses: golang/govulncheck-action@v1
               with:
-                go-version-file: './backend/go.mod'
-                working-directory: ./backend
+                 go-version-file: './backend/go.mod'
+                 work-dir: './backend'
+                 cache: true
+                 cache-dependency-path: './backend/go.sum'
 
+
+                
+    node-dependency-scan:
+        runs-on: ubuntu-latest
+        steps:
+            - name: checkout code
+              uses: actions/checkout@v7
 
             - name: Set up Node.js
               uses: actions/setup-node@v4
