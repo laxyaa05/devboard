@@ -11,3 +11,6 @@ jobs:
 
     test-code:
         uses: ./.github/workflows/test-code.yml
+    
+    gitleaks-scan:
+        uses: ./.github/workflows/gitleaks-scaner.yml
