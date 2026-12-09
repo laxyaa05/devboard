@@ -1,0 +1,39 @@
+name: dockerfile-scan
+
+on:
+    workflow_call:
+
+jobs:
+    dockerfile-scan:
+        runs-on: ubuntu-latest
+        strategy:
+          matrix:
+             folders: [ 'frontend/Dockerfile', 'backend/Dockerfile' ]
+        steps:
+            - name: checkout code
+              uses: actions/checkout@v7
+
+            - name: ${{ matrix.folders}} Dockerfile Lint
+              uses: hadolint/hadolint-action@v3.1.0
+              with:
+                dockerfile: ${{ matrix.folders }}
+
+            - name: docker hardened image [login]
+              uses: docker/login-action@v4
+              with:
+                username: ${{ vars.DOCKER_USERNAME }}
+                password: ${{ secrets.DOCKER_PASSWORD }}
+
+            - name: docker build ${{ matrix.folders}} 
+              run: docker build -t advanced-${{ matrix.folders }}:ci .
+              working-directory: ${{ matrix.folders }}
+
+            - name: Run Trivy vulnerability scanner
+              uses: aquasecurity/trivy-action@v0.36.0
+              with:
+                image-ref: advanced-${{ matrix.folders}}:ci
+                format: 'table'
+                exit-code: '1'
+                ignore-unfixed: true
+                vuln-type: 'os,library'
+                severity: 'CRITICAL,HIGH'
