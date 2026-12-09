@@ -6,11 +6,14 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# Stage 2 — small image that only serves the build (no nginx)
+# Stage 2 — minimal runtime: only the built files and a dependency-free Node server.
+# No npm, no global packages, no vite in the final image.
 FROM node:20-alpine
 WORKDIR /app
-RUN npm install -g vite@5 && npm cache clean --force
+ENV NODE_ENV=production PORT=4173
 COPY --from=build /app/dist ./dist
-COPY vite.preview.config.js ./vite.config.js
+COPY server.mjs ./server.mjs
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+USER node
 EXPOSE 4173
-CMD ["vite", "preview", "--host", "0.0.0.0", "--port", "4173"]
+CMD ["node", "server.mjs"]
